@@ -1,0 +1,30 @@
+# Virtual envs
+venv/
+
+# Python cache
+__pycache__/
+*.pyc
+
+# IDE/editor
+.vscode/
+.idea/
+
+# OS junk
+.DS_Store
+Thumbs.db
+
+# Generated data/artifacts
+data_radius/
+data_material/
+data_multi/
+results_radius/
+results_material/
+results_multi/
+smoke_artifacts/
+
+# Checkpoints and datasets
+*.pt
+*.npy
+*.npz
+*.csv
+*.msh

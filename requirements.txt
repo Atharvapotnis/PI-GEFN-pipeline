@@ -1,0 +1,8 @@
+torch
+torch-geometric
+gmsh
+scipy
+pandas
+matplotlib
+tqdm
+numpy
