@@ -5,8 +5,8 @@ This repository implements three physics-informed GNN pipelines for linear elast
 Scenarios:
 
 - **Case 1 (radius-only, half-body)**: vary hole radius.
-- **Case 2 (material-only, full body)**: vary E and ν.
-- **Case 3 (material + force, half-body)**: vary E, ν, and applied fx.
+- **Case 2 (material-only, full body)**: vary E and nu.
+- **Case 3 (material + force, half-body)**: vary E, nu, and applied fx.
 
 ## Install
 
@@ -21,7 +21,7 @@ pip install -r requirements.txt
 - Geometry: `generate_bottom_half_plate_with_hole`
 - Dirichlet BCs: x=0 dofs [0,1]=0; y=0.01 dof [1]=0
 - Neumann: x=0.1 tensile force (fixed)
-- Normalization: input [0,0]→[0.1,0.01]; output [0,0]→[9e-5, 3e-5]
+- Normalization: input [0,0]→[0.1,0.015]; output [0,0]→[9e-5, 3e-5]
 - Node features (in_channels=8): [x, y] + f_norm(2) + Kii_mandel_norm(3) + r_norm
 
 ### Case 2: Material-only (full body)
@@ -30,7 +30,7 @@ pip install -r requirements.txt
 - Dirichlet BCs: x=0 dofs [0,1]=0; y=0.015 dof [1]=0
 - Neumann: x=0.1 tensile force = 6498 N
 - Normalization: input [0,0]→[0.1,0.03]; output [0,-8e-6]→[9e-5, 8e-6]
-- Node features (in_channels=9): [x, y] + f_norm(2) + Kii_mandel_norm(3) + E_norm + ν_norm
+- Node features (in_channels=9): [x, y] + f_norm(2) + Kii_mandel_norm(3) + E_norm + nu_norm
 
 ### Case 3: Material + force (half-body)
 
@@ -38,7 +38,7 @@ pip install -r requirements.txt
 - Dirichlet BCs: x=0 dofs [0,1]=0; y=0.015 dof [1]=0
 - Neumann: x=0.1 tensile force fx from Sobol
 - Normalization: input [0,0]→[0.1,0.015]; output [0,0]→[9e-5, 8e-6]
-- Node features (in_channels=10): [x, y] + f_norm(2) + Kii_mandel_norm(3) + E_norm + ν_norm + fx_norm
+- Node features (in_channels=10): [x, y] + f_norm(2) + Kii_mandel_norm(3) + E_norm + nu_norm + fx_norm
 
 ## Per-Case Quickstart
 
@@ -119,7 +119,60 @@ See `requirements.txt` for the full list.
 This project is licensed under the MIT License. See the `LICENSE` file for details.
 
 ## Paper (Under Review)
+
 This code accompanies the manuscript:
-“PI-GEFN: A Physics-Informed Graph Edge Filter Network inspired by finite element formulation”  
-A. Potnis, D. Anton, H. Wessels, 2025 (manuscript under review).  
+“PI-GEFN: A Physics-Informed Graph Edge Filter Network inspired by finite element formulation”
+A. Potnis, D. Anton, H. Wessels, 2025 (manuscript under review).
 Please cite this work if you use the code in academic contexts. A DOI/preprint link will be added once available.
+
+Below are **clean, repo-friendly, generalized** versions of both files, plus a **README section** you can copy-paste. I’ve also added **Gmsh** into the container.
+
+
+## Running on HPC (Slurm + Singularity/Apptainer)
+
+This project can be executed on an HPC cluster using a container image to ensure a reproducible software environment (CUDA + PyTorch + PyTorch Geometric).
+
+### Container definition
+The container recipe is located at:
+- `hpc/container.def`
+
+It installs:
+- PyTorch (base image `pytorch/pytorch:2.1.0-cuda12.1-cudnn8-runtime`)
+- Core scientific Python packages
+- PyTorch Geometric (+ CUDA extension wheels for torch 2.1.0 + cu121)
+- Gmsh (via apt)
+
+### Build the container
+From the repo root:
+
+```bash
+singularity build --fakeroot --force bayesianmdisc.sif hpc/container.def
+````
+
+> Some clusters use `apptainer` instead of `singularity`. In that case, replace `singularity` with `apptainer`.
+
+### Submit a Slurm job
+
+A generic Slurm job script is provided:
+
+* `hpc/run_container.slurm`
+
+Submit it:
+
+```bash
+sbatch hpc/run_container.slurm
+```
+
+Override defaults (image name, python entrypoint, script args):
+
+```bash
+sbatch --export=ALL,IMAGE=bayesianmdisc.sif,PY_SCRIPT=path/to/main.py,PY_ARGS="--config configs/case.yaml" hpc/run_container.slurm
+```
+
+### Notes
+
+* You may need to modify `#SBATCH --partition=...` and other resource requests based on your cluster setup.
+* For GPU runs, `--nv` is used to enable NVIDIA passthrough.
+
+
+

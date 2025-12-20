@@ -1,0 +1,53 @@
+Bootstrap: docker
+From: pytorch/pytorch:2.1.0-cuda12.1-cudnn8-runtime
+
+%post
+    set -e
+    export DEBIAN_FRONTEND=noninteractive
+
+    apt-get update && apt-get install -y --no-install-recommends \
+        tzdata \
+        git \
+        vim \
+        wget \
+        curl \
+        python3-pip \
+        ca-certificates \
+        libglib2.0-0 \
+        libsm6 \
+        libxext6 \
+        libxrender-dev \
+        gmsh \
+    && rm -rf /var/lib/apt/lists/*
+
+    # Set timezone (adjust if needed)
+    ln -sf /usr/share/zoneinfo/Europe/Berlin /etc/localtime
+    dpkg-reconfigure -f noninteractive tzdata
+
+    # Upgrade pip and install core Python packages
+    pip install --upgrade pip
+
+    # Core scientific stack (add/remove based on your repo)
+    pip install \
+        numpy matplotlib scipy scikit-learn pandas tqdm seaborn \
+        ipython jupyter
+
+    # PyTorch Geometric CUDA extensions (for torch 2.1.0 + cu121)
+    # NOTE: these wheels are tightly coupled to torch+cuda versions.
+    pip install torch-scatter -f https://data.pyg.org/whl/torch-2.1.0+cu121.html
+    pip install torch-sparse  -f https://data.pyg.org/whl/torch-2.1.0+cu121.html
+    pip install torch-cluster -f https://data.pyg.org/whl/torch-2.1.0+cu121.html
+    pip install torch-spline-conv -f https://data.pyg.org/whl/torch-2.1.0+cu121.html
+
+    # PyTorch Geometric
+    pip install torch-geometric
+
+%environment
+    export LC_ALL=C
+    export PYTHONUNBUFFERED=1
+    export PATH=/opt/conda/bin:$PATH
+
+%runscript
+    # Usage:
+    #   singularity run <image>.sif <script.py> [args...]
+    exec python3 "$@"
