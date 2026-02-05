@@ -120,10 +120,10 @@ def compute_loss(pred_df, target_df):
     u_obs = target_df["u"].values
     v_obs = target_df["v"].values
 
-    u_diff = np.mean((u_obs[mask] - u_pred[mask]) ** 2)
-    v_diff = np.mean((v_obs[mask] - v_pred[mask]) ** 2)
+    u_diff = np.sum((u_obs[mask] - u_pred[mask]) ** 2)
+    v_diff = np.sum((v_obs[mask] - v_pred[mask]) ** 2)
 
-    return (np.sum(u_diff) + 100 * np.sum(v_diff)) * 1e12
+    return (u_diff + 100 * v_diff)
 
 
 def optimize_material_params(cfg, target_csv_path, graph_dataset_path, best_model_path, predicted_out, verbose=True, cache_graph=True):
